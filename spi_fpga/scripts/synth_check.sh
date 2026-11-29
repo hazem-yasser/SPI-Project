@@ -31,7 +31,7 @@ set +e
 (
     cd "${PROJECT_ROOT}"
     yosys -p "
-        read_verilog -lib /dev/fd/3;
+        read_verilog scripts/spi_pll_blackbox.v;
         read_verilog -DSYNTHESIS rtl/*.v;
         hierarchy -check -top de10_spi_top;
         proc;
@@ -39,17 +39,7 @@ set +e
         check -assert;
         stat;
         select -assert-none t:\$dlatch t:\$adlatch t:\$dlatchsr t:\$sr
-    " 3<<'EOF'
-(* blackbox *)
-module spi_pll (
-    input  wire refclk,
-    input  wire rst,
-    output wire outclk_0,
-    output wire outclk_1,
-    output wire locked
-);
-endmodule
-EOF
+    "
 ) | tee "${LOG_OUT}"
 YOSYS_RC=${PIPESTATUS[0]}
 set -e
