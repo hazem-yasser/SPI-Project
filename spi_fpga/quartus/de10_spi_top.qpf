@@ -1,0 +1,6 @@
+DATE = "01:40:00  November 27, 2026"
+QUARTUS_VERSION = "24.1std.0"
+
+# Revisions
+
+PROJECT_REVISION = "de10_spi_top"

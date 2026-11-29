@@ -1,0 +1,17 @@
+Info: Starting: Create HDL design files for synthesis
+Info: qsys-generate /home/hazem/ITI_INTAKE47/QUARTUS/spi_fpga/quartus/ip/spi_pll.qsys --synthesis=VERILOG --output-directory=/home/hazem/ITI_INTAKE47/QUARTUS/spi_fpga/quartus/ip/spi_pll/synthesis --family="Cyclone V" --part=5CSXFC6D6F31C6
+Progress: Loading ip/spi_pll.qsys
+Progress: Reading input file
+Progress: Adding pll_0 [altera_pll 24.1]
+Progress: Parameterizing module pll_0
+Progress: Building connections
+Progress: Parameterizing connections
+Progress: Validating
+Progress: Done reading input file
+Info: spi_pll.pll_0: The legal reference clock frequency is 5.0 MHz..800.0 MHz
+Info: spi_pll.pll_0: Able to implement PLL with user settings
+Info: spi_pll: Generating "spi_pll" for QUARTUS_SYNTH
+Info: pll_0: "spi_pll" instantiated altera_pll "pll_0"
+Info: spi_pll: Done "spi_pll" with 2 modules, 3 files
+Info: qsys-generate succeeded.
+Info: Finished: Create HDL design files for synthesis

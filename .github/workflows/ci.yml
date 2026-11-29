@@ -1,0 +1,36 @@
+name: SPI Project CI
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  verify:
+    name: Simulate & Synthesize Check
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install EDA tools (Icarus Verilog & Yosys)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y iverilog yosys
+
+      - name: Run all RTL simulations
+        run: make sim
+
+      - name: Run Yosys synthesis & zero-latch check
+        run: make synth
+
+      - name: Upload simulation & synthesis logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: verification-logs
+          path: |
+            spi_fpga/sim/*.log
+            spi_trim_loader/sim/*.log

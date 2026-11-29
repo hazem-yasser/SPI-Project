@@ -1,0 +1,40 @@
+# Remote EDA VM & sshfs mount directories (local-only, never commit)
+EDAVM/
+EDAVM2/
+remote_eda/
+remote_eda2/
+
+# macOS & Editor junk
+.DS_Store
+._*
+*.swp
+*.swo
+*~
+
+# Draw.io auto-backup files
+*.bkp
+*.$*.drawio*
+
+# Simulation build & waveform outputs (regenerated via `make sim`)
+*/sim/*.vvp
+*/sim/*.vcd
+*/sim/*.log
+
+# Quartus Prime generated build artifacts (regenerated via Quartus compile)
+spi_fpga/quartus/db/
+spi_fpga/quartus/incremental_db/
+spi_fpga/quartus/output_files/
+spi_fpga/quartus/greybox_tmp/
+spi_fpga/quartus/hc_output/
+spi_fpga/quartus/*.rpt
+spi_fpga/quartus/*.summary
+spi_fpga/quartus/*.smsg
+spi_fpga/quartus/*.done
+spi_fpga/quartus/*.jdi
+spi_fpga/quartus/*.pin
+spi_fpga/quartus/*.sld
+spi_fpga/quartus/*.sof
+spi_fpga/quartus/*.pof
+spi_fpga/quartus/*.stp.bak
+spi_fpga/quartus/c5_pin_model_dump.txt
+spi_fpga/quartus/pll_sim/
