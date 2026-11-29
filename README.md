@@ -95,3 +95,10 @@ make clean        # Delete generated .vvp, .vcd, .log, and ._* files
 ## Automated Verification (GitHub Actions CI)
 
 Every push and pull request automatically triggers [`.github/workflows/ci.yml`](.github/workflows/ci.yml), which installs `iverilog` and `yosys` on Ubuntu and runs `make sim` and `make synth`. See [`docs/CICD_GITHUB_ACTIONS.md`](docs/CICD_GITHUB_ACTIONS.md) for a full walkthrough.
+
+---
+
+## Author & License
+
+- **Author:** Hazem Yasser ([@hazem-yasser](https://github.com/hazem-yasser))
+- **License:** [MIT License](LICENSE) — free to use, study, and fork with attribution (`Copyright (c) 2026 Hazem Yasser`). If you build on or share this project, please fork this repository or credit the original repository.
