@@ -39,3 +39,19 @@ spi_*/quartus/*.pof
 spi_*/quartus/*.stp.bak
 spi_*/quartus/c5_pin_model_dump.txt
 spi_*/quartus/pll_sim/
+
+# Local only, intentionally not published
+/CRC/
+/Demo/
+/study/
+/spi_trim_loader/
+/docs/artifacts/
+/docs/ARTIFACTS.md
+/docs/QUESTIONS.md
+/spi_fpga/docs/report_src/
+/spi_generic/docs/report_src/
+
+# Extra files written by the Quartus PLL generator
+/spi_generic/quartus/ip/spi_pll/spi_pll.html
+/spi_generic/quartus/ip/spi_pll/spi_pll.xml
+/spi_generic/quartus/ip/spi_pll/spi_pll_generation.rpt
