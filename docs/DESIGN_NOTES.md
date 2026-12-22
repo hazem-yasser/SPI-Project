@@ -1,6 +1,6 @@
 # SPI Project — Design & FPGA Notes
 
-> Running log of key digital design, SPI, and FPGA lessons learned across `spi_fpga` (DE10-Standard) and the earlier `spi_trim_loader`, which is no longer in this repository.
+> Running log of key digital design, SPI, and FPGA lessons learned across `spi_trim_loader` and `spi_fpga` (DE10-Standard).
 
 ---
 

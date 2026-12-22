@@ -44,7 +44,7 @@ spi_*/quartus/pll_sim/
 /CRC/
 /Demo/
 /study/
-/spi_trim_loader/
+/spi_trim_loader/scripts/run_vcd.sh
 /docs/artifacts/
 /docs/ARTIFACTS.md
 /docs/QUESTIONS.md

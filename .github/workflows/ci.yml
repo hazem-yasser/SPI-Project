@@ -39,3 +39,4 @@ jobs:
             Refactor/sim/*.log
             spi_generic/sim/*.log
             spi_fpga/sim/*.log
+            spi_trim_loader/sim/*.log

@@ -53,7 +53,7 @@ Here is what every section in `.github/workflows/ci.yml` means:
 3. GitHub starts a clean `ubuntu-latest` runner.
 4. The runner checks out your repository (`actions/checkout@v7`).
 5. It installs **Icarus Verilog** (`iverilog`), **Yosys** (`yosys`) and **Verilator** (`verilator`) from a pinned release of the OSS CAD Suite.
-6. It runs **`make sim`** (runs the generic SPI IP regression, `spi_generic` in all 4 SPI modes, and the `spi_fpga` 30-check suite).
+6. It runs **`make sim`** (runs the generic SPI IP regression, `spi_generic` in all 4 SPI modes, the `spi_fpga` 30-check suite, the `spi_trim_loader` full suite, and the random-seed boot test).
 7. It runs **`make synth`** (runs Verilator lint on `spi_generic`, then Yosys synthesis, and asserts **zero unintended latches** in both FPGA tops).
 8. If everything passes, GitHub shows a ✅ badge next to your commit and uploads `sim/*.log` so anyone on your team can inspect the test report!
 
