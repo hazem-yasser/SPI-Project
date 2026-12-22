@@ -4,12 +4,12 @@
 
 SHELL := /usr/bin/env bash
 
-.PHONY: all sim sim-ip sim-generic sim-fpga sim-trim sim-simple synth synth-generic synth-fpga clean help
+.PHONY: all sim sim-ip sim-generic sim-fpga synth synth-generic synth-fpga clean help
 
 all: sim synth
 
-## Run all RTL simulations (generic IP + all three designs)
-sim: sim-ip sim-generic sim-fpga sim-trim sim-simple
+## Run all RTL simulations (generic IP + both FPGA designs)
+sim: sim-ip sim-generic sim-fpga
 	@echo "============================================================"
 	@echo " ALL SIMULATIONS PASSED"
 	@echo "============================================================"
@@ -26,14 +26,6 @@ sim-generic:
 sim-fpga:
 	bash spi_fpga/scripts/run_sim.sh
 
-## Run original modular SPI Trim Loader full testbench
-sim-trim:
-	bash spi_trim_loader/scripts/run_sim.sh
-
-## Run SPI Trim Loader randomized clock-ratio boot testbench
-sim-simple:
-	bash spi_trim_loader/scripts/run_simple.sh
-
 ## Lint / synthesis / zero-latch checks on both FPGA tops
 synth: synth-generic synth-fpga
 
@@ -46,7 +38,6 @@ synth-fpga:
 ## Remove generated simulation outputs and macOS metadata files
 clean:
 	rm -f spi_fpga/sim/*.vvp spi_fpga/sim/*.vcd spi_fpga/sim/*.log
-	rm -f spi_trim_loader/sim/*.vvp spi_trim_loader/sim/*.vcd spi_trim_loader/sim/*.log
 	rm -f spi_generic/sim/*.vvp spi_generic/sim/*.vcd spi_generic/sim/*.log
 	rm -f Refactor/sim/*.vvp Refactor/sim/*.log Refactor/sim/*.stat
 	find . -name '._*' -type f -delete
@@ -59,7 +50,5 @@ help:
 	@echo "  make sim-ip     - Generic SPI IP: lint + synth + random loopback (Refactor)"
 	@echo "  make sim-generic- Generic rebuild, all 4 SPI modes (spi_generic)"
 	@echo "  make sim-fpga   - Run DE10-Standard FPGA system simulation (spi_fpga)"
-	@echo "  make sim-trim   - Run SPI Trim Loader full simulation (spi_trim_loader)"
-	@echo "  make sim-simple - Run SPI Trim Loader simple boot simulation"
 	@echo "  make synth      - Verilator lint + Yosys zero-latch check (both FPGA tops)"
 	@echo "  make clean      - Remove generated .vvp, .vcd, .log, and ._* files"

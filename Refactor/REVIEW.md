@@ -1,5 +1,8 @@
 # RTL Review: `spi_fpga` and `spi_trim_loader`
 
+> `spi_trim_loader` was an earlier boot-time block with the same protocol. It is no longer in this
+> repository; its links below point to the last commit that had it.
+
 Scope: the SPI RTL only (master/slave handlers, FSMs, slave cores). Board glue,
 7-segment, debouncer and docs were not reviewed.
 
@@ -29,12 +32,12 @@ Severity: **High** = can fail in silicon/hardware as is.
 
 ### 1. High: reset release is not synchronized in `spi_trim_loader`
 
-- [spi_trim_fsm.v:85-99](../spi_trim_loader/rtl/spi_trim_fsm.v#L85) builds
+- [spi_trim_fsm.v:85-99](https://github.com/hazem-yasser/SPI-Project/blob/939e149/spi_trim_loader/rtl/spi_trim_fsm.v#L85) builds
   `rst_sync[1:0]`, but it is only used as a *logic enable* to start the boot
-  ([:114](../spi_trim_loader/rtl/spi_trim_fsm.v#L114),
-  [:158](../spi_trim_loader/rtl/spi_trim_fsm.v#L158)). Every flop in the FSM
+  ([:114](https://github.com/hazem-yasser/SPI-Project/blob/939e149/spi_trim_loader/rtl/spi_trim_fsm.v#L114),
+  [:158](https://github.com/hazem-yasser/SPI-Project/blob/939e149/spi_trim_loader/rtl/spi_trim_fsm.v#L158)). Every flop in the FSM
   and in `spi_master_handler` is still reset by the **raw** `rst_n`.
-- [constraints.sdc:41-44](../spi_trim_loader/scripts/constraints.sdc#L41) then
+- [constraints.sdc:41-44](https://github.com/hazem-yasser/SPI-Project/blob/939e149/spi_trim_loader/scripts/constraints.sdc#L41) then
   says rst_n "is synchronized internally via rst_sync" and puts a
   `set_false_path` on it, so recovery/removal is never checked.
 - Effect: when `rst_n` rises close to a `clk` edge, some flops leave reset one
@@ -57,7 +60,7 @@ Severity: **High** = can fail in silicon/hardware as is.
 - This is safe only because *this* master leaves `WAIT_PROC_CYCLES` (72 clk)
   between frame 1 and frame 2, and nothing else talks to the slave. The slave
   cannot enforce this, and the trim SDC false-paths exactly these paths
-  ([constraints.sdc:86-93](../spi_trim_loader/scripts/constraints.sdc#L86)), so
+  ([constraints.sdc:86-93](https://github.com/hazem-yasser/SPI-Project/blob/939e149/spi_trim_loader/scripts/constraints.sdc#L86)), so
   STA proves nothing there.
 - Any other master (an MCU, a different firmware loop, back-to-back frames)
   can catch `rsp_frame` mid-update and receive mixed or metastable bits.
@@ -127,7 +130,7 @@ Severity: **High** = can fail in silicon/hardware as is.
 - `crc3_step` is copied **8 times** across the two projects. `spi_master_handler.v`
   exists twice and has already diverged (one copy uses `DIV_HALF/DIV_FULL`, the
   other literals `5'd11/5'd23`,
-  [trim spi_master_handler.v:81-82](../spi_trim_loader/rtl/spi_master_handler.v#L81)).
+  [trim spi_master_handler.v:81-82](https://github.com/hazem-yasser/SPI-Project/blob/939e149/spi_trim_loader/rtl/spi_master_handler.v#L81)).
 - **Fix:** one shared IP folder (this `Refactor/rtl`) referenced by both
   projects, plus one CRC module/include for the protocol layer.
 
@@ -162,7 +165,7 @@ Severity: **High** = can fail in silicon/hardware as is.
   ([spi_slave_core.v:80-83](../spi_fpga/rtl/spi_slave_core.v#L80)), which forces
   128 flops + muxes (fine at this size, does not scale).
 - `spi_rom_core` fills the ROM in an `initial` block
-  ([spi_rom_core.v:31-36](../spi_trim_loader/rtl/spi_rom_core.v#L31)): FPGA
+  ([spi_rom_core.v:31-36](https://github.com/hazem-yasser/SPI-Project/blob/939e149/spi_trim_loader/rtl/spi_rom_core.v#L31)): FPGA
   only, not synthesizable for an ASIC trim ROM. Use a `case` table / constant.
 
 ### 13. Low: no knob for the MISO round trip

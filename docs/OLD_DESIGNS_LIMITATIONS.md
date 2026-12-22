@@ -1,5 +1,8 @@
 # Old designs: drawbacks, non-idealities and custom glue
 
+> `spi_trim_loader` was an earlier boot-time block with the same protocol. It is no longer in this
+> repository.
+
 Kept for the record. This covers the first two designs, `spi_fpga` (DE10-Standard
 demo) and `spi_trim_loader` (boot-time trim reader). Both **work for what they were
 built for**: the simulations pass (spi_fpga 30/30 checks, the trim loader across its
