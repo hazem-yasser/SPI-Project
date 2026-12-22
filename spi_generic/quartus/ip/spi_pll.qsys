@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<system name="$${FILENAME}">
+ <component name="$${FILENAME}" displayName="$${FILENAME}" version="1.0" description="" tags="INTERNAL_COMPONENT=true" categories="" />
+ <parameter name="device" value="5CSXFC6D6F31C6" />
+ <parameter name="deviceFamily" value="Cyclone V" />
+ <parameter name="deviceSpeedGrade" value="6_H6" />
+ <parameter name="fabricMode" value="QSYS" />
+ <parameter name="hdlLanguage" value="VERILOG" />
+ <interface name="refclk" internal="pll_0.refclk" type="clock" dir="end" />
+ <interface name="reset" internal="pll_0.reset" type="reset" dir="end" />
+ <interface name="outclk0" internal="pll_0.outclk0" type="clock" dir="start" />
+ <interface name="outclk1" internal="pll_0.outclk1" type="clock" dir="start" />
+ <interface name="locked" internal="pll_0.locked" type="conduit" dir="end" />
+ <module name="pll_0" kind="altera_pll" version="24.1" enabled="1" autoexport="1">
+  <parameter name="device_family" value="Cyclone V" />
+  <parameter name="gui_device_speed_grade" value="6" />
+  <parameter name="gui_pll_mode" value="Integer-N PLL" />
+  <parameter name="gui_reference_clock_frequency" value="50.0" />
+  <parameter name="gui_operation_mode" value="direct" />
+  <parameter name="gui_use_locked" value="true" />
+  <parameter name="gui_number_of_clocks" value="2" />
+  <parameter name="gui_output_clock_frequency0" value="12.0" />
+  <parameter name="gui_duty_cycle0" value="50" />
+  <parameter name="gui_output_clock_frequency1" value="1.0" />
+  <parameter name="gui_duty_cycle1" value="50" />
+ </module>
+</system>
