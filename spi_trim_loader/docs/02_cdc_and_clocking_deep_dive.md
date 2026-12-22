@@ -150,7 +150,7 @@ flowchart LR
    * Because `sclk` is completely stopped (`0`) throughout `WAIT_PROC`, `cmd_frame[15:0]` (`latched_cmd`) is **100% static** when `u_rom` reads it—zero multi-bit synchronizer skew!
 4. **Reverse MCP Crossing (`u_rom/rsp_frame_buf` $\rightarrow$ `u_spi_handler` MISO):**
    * Once `rsp_frame_buf[15:0]` settles inside `WAIT_PROC`, `rsp_frame` remains static throughout the entire duration of Frame 2 (`cs_n == 0`), so no synchronizer is needed on `rsp_frame` back to `sclk`/`clk`.
-   * In [constraints.sdc](file:///Users/hazemysr/Desktop/ITI_INTAKE_47/Serial%20Protocols/SPI%20Project/spi_trim_loader/scripts/constraints.sdc), explicit `set_max_delay` constraints bound `u_rom/u_spi_handler/cmd_tog_reg -> u_rom/u_rom/cmd_tog_sync1_reg` (`10 ns`) and `u_rom/u_spi_handler/latched_cmd_reg* -> u_rom/u_rom/rsp_frame_buf_reg*` (`100 ns`), avoiding `set_clock_groups -asynchronous` which would override `set_max_delay` in PrimeTime/OpenSTA.
+   * In [constraints.sdc](../scripts/constraints.sdc), explicit `set_max_delay` constraints bound `u_rom/u_spi_handler/cmd_tog_reg -> u_rom/u_rom/cmd_tog_sync1_reg` (`10 ns`) and `u_rom/u_spi_handler/latched_cmd_reg* -> u_rom/u_rom/rsp_frame_buf_reg*` (`100 ns`), avoiding `set_clock_groups -asynchronous` which would override `set_max_delay` in PrimeTime/OpenSTA.
 
 ---
 

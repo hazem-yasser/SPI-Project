@@ -19,10 +19,10 @@ Both top-level designs are cleanly partitioned into two dedicated submodules eac
 
 | Top Module | Instance | Submodule | File | Clock Domain | Responsibility |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `spi_trim_master` | `u_fsm` | `spi_trim_fsm` | [spi_trim_fsm.v](file:///Users/hazemysr/Desktop/ITI_INTAKE_47/Serial%20Protocols/SPI%20Project/spi_trim_loader/rtl/spi_trim_fsm.v) | `posedge clk` | 2-FF reset bridge, static Read CMD CRC-3 builder, 7-state boot FSM, `WAIT_PROC` timer (`72` clks), CRC/echo verify, retry counter & output latch |
-| `spi_trim_master` | `u_spi_handler` | `spi_master_handler` | [spi_master_handler.v](file:///Users/hazemysr/Desktop/ITI_INTAKE_47/Serial%20Protocols/SPI%20Project/spi_trim_loader/rtl/spi_master_handler.v) | `posedge clk` | 4-state SPI Mode 0 PHY (`SPI_IDLE/CSS/SHIFT/CSH`), modulo-24 `half_tick`/`full_tick` strobe generator, `t_CSS`/`t_CSH` timers, TX/RX shift & running CRC-3 |
-| `spi_rom_model` | `u_spi_handler` | `spi_rom_handler` | [spi_rom_handler.v](file:///Users/hazemysr/Desktop/ITI_INTAKE_47/Serial%20Protocols/SPI%20Project/spi_trim_loader/rtl/spi_rom_handler.v) | `sclk` (pos & neg) | Direct `posedge sclk` MOSI capture + CRC-3, `latched_cmd` + 1-bit `cmd_tog` CDC launch, glitch-free `miso` preload mux & `negedge sclk` TX shifter |
-| `spi_rom_model` | `u_rom` | `spi_rom_core` | [spi_rom_core.v](file:///Users/hazemysr/Desktop/ITI_INTAKE_47/Serial%20Protocols/SPI%20Project/spi_trim_loader/rtl/spi_rom_core.v) | `posedge rom_clk` | 2-FF `cmd_tog` CDC sync + edge detect, $16\times 8$ ROM array (`rom_mem`), response CRC-3 builder & `rsp_frame_buf[15:0]` |
+| `spi_trim_master` | `u_fsm` | `spi_trim_fsm` | [spi_trim_fsm.v](../rtl/spi_trim_fsm.v) | `posedge clk` | 2-FF reset bridge, static Read CMD CRC-3 builder, 7-state boot FSM, `WAIT_PROC` timer (`72` clks), CRC/echo verify, retry counter & output latch |
+| `spi_trim_master` | `u_spi_handler` | `spi_master_handler` | [spi_master_handler.v](../rtl/spi_master_handler.v) | `posedge clk` | 4-state SPI Mode 0 PHY (`SPI_IDLE/CSS/SHIFT/CSH`), modulo-24 `half_tick`/`full_tick` strobe generator, `t_CSS`/`t_CSH` timers, TX/RX shift & running CRC-3 |
+| `spi_rom_model` | `u_spi_handler` | `spi_rom_handler` | [spi_rom_handler.v](../rtl/spi_rom_handler.v) | `sclk` (pos & neg) | Direct `posedge sclk` MOSI capture + CRC-3, `latched_cmd` + 1-bit `cmd_tog` CDC launch, glitch-free `miso` preload mux & `negedge sclk` TX shifter |
+| `spi_rom_model` | `u_rom` | `spi_rom_core` | [spi_rom_core.v](../rtl/spi_rom_core.v) | `posedge rom_clk` | 2-FF `cmd_tog` CDC sync + edge detect, $16\times 8$ ROM array (`rom_mem`), response CRC-3 builder & `rsp_frame_buf[15:0]` |
 
 ```mermaid
 flowchart LR
