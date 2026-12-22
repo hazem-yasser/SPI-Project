@@ -1,104 +1,163 @@
-# SPI Master–Slave System (RTL & DE10-Standard FPGA)
+# SPI in Verilog: from a boot-time trim loader to reusable IP
 
-A complete **SPI Mode 0 (`CPOL=0, CPHA=0`)** dual-clock-domain Master–Slave design in Verilog HDL, featuring **CRC-3 error detection**, **automatic retry recovery**, **two-frame command/response protocol**, and a full **Terasic DE10-Standard (Cyclone V)** interactive FPGA implementation with **Signal Tap II** logic analyzer integration.
+[![CI](https://github.com/hazem-yasser/SPI-Project/actions/workflows/ci.yml/badge.svg)](https://github.com/hazem-yasser/SPI-Project/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+![Verilog-2005](https://img.shields.io/badge/HDL-Verilog--2005-orange)
+![Cyclone V](https://img.shields.io/badge/FPGA-Cyclone%20V%20(DE10--Standard)-0071C5)
 
----
+An SPI master and slave designed three times, each version fixing what the last one taught me.
+It starts as a small ASIC-style block that loads a trim value at boot, becomes an interactive
+FPGA demo with fault injection, and ends as a **generic, full-duplex SPI IP** with the same demo
+rebuilt on top of it.
 
-## What This Project Shows
+All three have CRC-protected transfers, automatic retry, explicit clock-domain crossing and
+self-checking testbenches. Every regression runs in CI.
 
-1. **Two-Phase SPI Protocol (`12 MHz` Master ↔ `1 MHz` Slave, `500 kHz` `sclk`):**
-   - **Frame 1 (`mosi`):** 16-bit command frame (`RW`, 4-bit `Addr`, 8-bit `WData`, 3-bit `CRC-3`).
-   - **Processing Gap (`WAIT_PROC` = 6 µs):** Master releases `cs_n` while the `1 MHz` slave processes the read/write across the CDC boundary and prepares the response.
-   - **Frame 2 (`miso`):** Master clocks out the 16-bit slave response (`Echo`, `8-bit RData`, `CRC-3`) and verifies CRC-3, automatically retrying up to `MAX_RETRIES = 3` times on corruption.
-2. **Interactive DE10-Standard FPGA Hardware Demo (`spi_fpga/`):**
-   - **Auto-Boot Self-Test:** Reads factory trim `0x23` from address `0xF` on reset (`HEX5..HEX2` shows `dF23`).
-   - **Option A ("Latch then Go") Interactive Read/Write:** Latch 8-bit write data (`SW[7:0]` + `KEY[2]`), select 4-bit address (`SW[3:0]`) & mode (`SW[8]`), see a **live preview** on `HEX5..HEX2` (`r5  ` or `W5A7`), then fire with `KEY[1]`.
-   - **Live Fault Injection & Recovery:** `KEY[3]` injects a single-shot MISO bit-flip (proves automatic retry recovery), while `SW[9]=1` injects continuous bit-flips (proves `E` CRC-error reporting after max retries).
-   - **Cyclone V PLL + TimeQuest SDC + Signal Tap II:** Generates `12 MHz` & `1 MHz` from `CLOCK_50`, constrains `sclk` as a generated clock, and captures 31 internal + bus signals at `50 MHz`.
+![Block diagram of the generic design](docs/images/spi_generic_block_diagram.png)
 
----
+## The three designs
 
-## Repository Structure
+| | 1. [`spi_trim_loader`](spi_trim_loader) | 2. [`spi_fpga`](spi_fpga) | 3. [`spi_generic`](spi_generic) + [SPI IP](Refactor) |
+| --- | --- | --- | --- |
+| **Goal** | Load an 8-bit trim value from a slow ROM at reset | Read/write demo on a real board, with faults on demand | Reusable IP, and the same demo rebuilt on it |
+| **SPI** | Mode 0, half duplex | Mode 0, half duplex | Modes 0–3, full duplex, multiple slaves |
+| **Slave clocking** | Clocked by SCLK, 1 MHz core | Clocked by SCLK, 1 MHz core | Oversampled at 50 MHz (SCLK-clocked variant also in the IP) |
+| **Flow control** | Fixed 6 µs wait | Fixed 6 µs wait | valid/ready, no fixed wait |
+| **MISO when idle** | Driven low | Driven low | High-Z shared bus with pull-up |
+| **Verified by** | 54 checks, 7.2–16.8 MHz clock sweep | 30 board-level checks, Quartus timing closure | 61 checks in each SPI mode, 2,000 random IP bursts |
+
+**Short on time?** Look at the [SPI IP](Refactor/rtl), then
+[the review that led to it](Refactor/REVIEW.md).
+
+## How a transfer works
+
+Every access is a 16-bit command frame followed by a 16-bit answer frame:
 
 ```text
-.
-├── .github/
-│   └── workflows/
-│       └── ci.yml                  # GitHub Actions CI (runs `make sim` & `make synth` on every push/PR)
-├── docs/
-│   ├── DESIGN_NOTES.md             # FPGA clocking, PLL vs divider, & dual-edge SCLK notes
-│   └── CICD_GITHUB_ACTIONS.md      # Beginner-friendly guide to CI/CD, GitHub Actions, & YAML
-├── spi_fpga/                       # Interactive DE10-Standard FPGA implementation
-│   ├── rtl/                        # Synthesizable Verilog (de10_spi_top, PLL wrapper, FSM, handlers, debouncer, 7-seg)
-│   ├── tb/                         # Self-checking FPGA system testbench (30 checks) & behavioral PLL model
-│   ├── quartus/                    # Quartus Prime project (.qpf, .qsf, .sdc, .stp Signal Tap, Cyclone V PLL IP)
-│   ├── scripts/                    # Simulation (`run_sim.sh`), Yosys check (`synth_check.sh`), Surfer layout
-│   └── sim/                        # Simulation & synthesis logs/waveforms (generated locally, git-ignored)
-├── spi_trim_loader/                # Original modular boot trim loader (ASIC-style 12 MHz / 1 MHz)
-│   ├── rtl/                        # Modular Master & ROM Slave RTL
-│   ├── tb/                         # Full (`tb_spi_trim_top.v`) & randomized boot (`tb_spi_trim_simple.v`) testbenches
-│   ├── docs/                       # Protocol, CDC, CRC-3, verification guides, & Draw.io diagrams
-│   ├── scripts/                    # Simulation runner scripts & SDC reference
-│   └── sim/                        # Simulation outputs (generated locally, git-ignored)
-├── Makefile                        # One-command simulation, synthesis check, and cleanup
-├── .gitignore                      # Excludes local VM mounts, OS metadata, sim waves, & Quartus build caches
-└── README.md                       # This file
+ 15      12  11  10             3  2     0
++----------+----+----------------+-------+
+| ADDR [4] | RW |    DATA [8]    | CRC-3 |      CRC polynomial: x^3 + x + 1
++----------+----+----------------+-------+
 ```
 
----
+The master accepts an answer only if the CRC is clean, the address and R/W bits echo the
+question, and (on writes) the data echoes too. Otherwise it retries up to 3 times, then reports an error.
 
-## Quick Start (Simulation & Synthesis Check)
+![Read of address 3, values from the simulation log](docs/images/spi_generic_waveform.png)
 
-### Prerequisites
-- **Icarus Verilog** (`iverilog` / `vvp`) — RTL simulation
-- **Yosys** (`yosys`) — open-source synthesis & zero-latch verification *(optional for `sim`, required for `synth`)*
-- **Surfer** *(optional)* — waveform viewer (`bash spi_fpga/scripts/run_sim.sh --surfer`)
+*Read of address 3. The slave can't answer a command it hasn't finished receiving, so the
+answer arrives one frame later.*
 
-### Run Commands
+## Engineering highlights
+
+- **Protocol separated from the PHY.** In the first two designs, the CRC and framing lived inside
+  the shift engine. The IP only moves words, so any protocol can sit on top.
+
+  ![Before and after the split](docs/images/phy_protocol_split.png)
+
+- **Two answers to the slave clocking problem.** A 1 MHz core can't oversample a 500 kHz SCLK, so
+  the early slaves clock their shift registers from SCLK and pass one toggle flag and a stable
+  frame across. With a fast clock, the new slave oversamples instead, and SCLK is plain data with
+  no generated-clock constraints.
+- **The weak points are written down.** [REVIEW.md](Refactor/REVIEW.md) lists
+  findings by severity, including an unsynchronized reset release and commands dropped while busy.
+  [OLD_DESIGNS_LIMITATIONS.md](docs/OLD_DESIGNS_LIMITATIONS.md) tracks how each was addressed.
+- **Random testing found a real bug.** When the master changed SCLK polarity between bursts, it
+  moved SCLK one clock before CS fell. The slave counted that as a data edge and shifted the
+  whole frame by a bit. It's now fixed on both sides.
+- **Faults are a feature of the demo.** A push button flips one MISO bit to show the retry
+  recovering, and a switch in `spi_fpga` corrupts every answer to show the error path.
+
+## Results
+
+| What | Result |
+| --- | --- |
+| SPI IP, random master vs. 8 slaves (all modes, MSB/LSB first, 8/13/16-bit words) | 5 configurations × 400 bursts, all pass |
+| `spi_generic` system test | 61 checks × 4 SPI modes, 0 errors |
+| `spi_fpga` board-level test (keys in, LEDs and 7-segment out) | 30 / 30 checks |
+| `spi_trim_loader` corners, faults, mid-frame resets, unit tests | 54 / 54 checks |
+| Verilator lint on the IP and `spi_generic` | Clean, with a few documented waivers |
+| Yosys synthesis on both FPGA tops | No inferred latches |
+| `spi_fpga` full Quartus compile (Cyclone V `5CSXFC6D6F31C6`) | Timing met in all 4 corners: worst setup slack +12.840 ns, worst hold +0.027 ns |
+
+**Not done yet:** `spi_generic` has a Quartus project but hasn't been compiled in Quartus,
+so it has no timing results.
+
+## Run it
+
+You need [Icarus Verilog](https://github.com/steveicarus/iverilog),
+[Yosys](https://github.com/YosysHQ/yosys) and a recent [Verilator](https://github.com/verilator/verilator) (5.052 works; Ubuntu's packaged 5.032 is
+too old for the IP lint). The [OSS CAD Suite](https://github.com/YosysHQ/oss-cad-suite-build) bundles all three.
+
 ```bash
-# Run everything (all 3 testbenches + Yosys synthesis/latch check)
-make all
-
-# Or run individual targets:
-make sim          # Run all 3 simulations (spi_fpga + spi_trim_loader + simple boot)
-make sim-fpga     # Run DE10-Standard interactive FPGA testbench (30 checks)
-make sim-trim     # Run modular SPI trim loader testbench
-make sim-simple   # Run randomized clock-ratio boot testbench
-make synth        # Run Yosys synthesis & zero-latch assertion on de10_spi_top
-make clean        # Delete generated .vvp, .vcd, .log, and ._* files
+make all            # every simulation, lint and synthesis check
 ```
 
----
+| Target | Runs |
+| --- | --- |
+| `make sim-ip` | SPI IP: lint, synthesis, random loopback |
+| `make sim-generic` | `spi_generic` in SPI modes 0–3 |
+| `make sim-fpga` | `spi_fpga` board-level testbench |
+| `make sim-trim` | `spi_trim_loader` full regression |
+| `make sim-simple` | `spi_trim_loader` boot at a random clock frequency |
+| `make synth` | Lint, synthesis and latch checks on the FPGA tops |
 
-## Running on the DE10-Standard FPGA (Quartus Prime)
+## Try it on a DE10-Standard
 
-1. Open `spi_fpga/quartus/de10_spi_top.qpf` in **Intel Quartus Prime** (Standard Edition, Cyclone V `5CSXFC6D6F31C6`).
-2. Compile the project (**Processing → Start Compilation**) to generate `output_files/de10_spi_top.sof`.
-3. Program the board via **Programmer** or **Tools → Signal Tap Logic Analyzer** (`de10_spi_top.stp`).
+Open `spi_fpga/quartus/de10_spi_top.qpf` in Quartus Prime, compile, and program the board. A Signal
+Tap file with 31 channels is included.
 
-### Board Controls (`de10_spi_top`)
-| Input / Output | Function |
-|---|---|
-| `KEY[0]` | Active-low Reset (triggers auto-boot read of `0xF` → `dF23`) |
-| `KEY[2]` | Latch 8-bit write data from `SW[7:0]` |
-| `SW[3:0]` | 4-bit target RAM address (`0x0`–`0xF`) |
-| `SW[8]` | Mode (`1` = Read, `0` = Write) |
-| `KEY[1]` | **Go** — start SPI transaction |
-| `KEY[3]` | Arm single-shot MISO bit-flip on attempt 0 (tests auto-retry recovery) |
-| `SW[9]` | Continuous MISO bit-flip (`1` = force hard CRC error after 3 retries) |
-| `HEX5..HEX2` | Live Preview (`r<Addr>` / `W<Addr><WData>`) or Result (`d<Addr><Data>` / `E<Addr><Data>`) |
-| `LEDR[9:0]` | `[0]=valid`, `[1]=crc_err`, `[2]=busy`, `[3]=RW`, `[7:4]=retry_cnt`, `[8]=fault_active`, `[9]=heartbeat` |
-| `GPIO[3:0]` | External probe mirror: `[0]=sclk`, `[1]=cs_n`, `[2]=mosi`, `[3]=miso_bus` |
+| Do this | Expected display |
+| --- | --- |
+| Press `KEY0` (reset) | `dF23`: the boot read of address F returned `0x23` |
+| Set `SW[7:0]` = `A5`, press `KEY2` | Write data is latched |
+| Set `SW[3:0]` = `3`, `SW8` = 0, press `KEY1` | `d3A5`: written and confirmed |
+| Set `SW8` = 1, press `KEY1` | `d3A5`: read back |
+| Press `KEY3`, then `KEY1` | Same data, with 1 retry on `LEDR[7:4]` |
+| Set `SW9` = 1, press `KEY1` | `E` and `LEDR1`: gave up after 4 attempts |
 
----
+`GPIO[3:0]` mirrors SCLK, CS, MOSI and MISO for a scope or logic analyzer.
 
-## Automated Verification (GitHub Actions CI)
+<details>
+<summary><b>Block diagram of <code>spi_fpga</code></b></summary>
 
-Every push and pull request automatically triggers [`.github/workflows/ci.yml`](.github/workflows/ci.yml), which installs `iverilog` and `yosys` on Ubuntu and runs `make sim` and `make synth`. See [`docs/CICD_GITHUB_ACTIONS.md`](docs/CICD_GITHUB_ACTIONS.md) for a full walkthrough.
+![Block diagram of spi_fpga](docs/images/spi_fpga_block_diagram.png)
 
----
+</details>
 
-## Author & License
+## Use the IP in your own design
 
-- **Author:** Hazem Yasser ([@hazem-yasser](https://github.com/hazem-yasser))
-- **License:** [MIT License](LICENSE) — free to use, study, and fork with attribution (`Copyright (c) 2026 Hazem Yasser`). If you build on or share this project, please fork this repository or credit the original repository.
+The IP is plain Verilog-2005 with no vendor primitives. Add the files in
+[`Refactor/rtl`](Refactor/rtl) and pick a block:
+
+| Block | Use it when |
+| --- | --- |
+| [`spi_ip_master`](Refactor/rtl/spi_ip_master.v) | You talk to SPI devices. Mode, bit order, speed and chip select are set per burst. |
+| [`spi_ip_slave`](Refactor/rtl/spi_ip_slave.v) | You are the SPI device and your clock is at least 8× SCLK. |
+| [`spi_ip_slave_sclk`](Refactor/rtl/spi_ip_slave_sclk.v) | You are the SPI device and your clock is too slow to oversample. |
+
+The [integration guide](Refactor/INTEGRATION_GUIDE.md) covers ports, timing, constraints and
+templates, and there's a [register-file example](Refactor/examples/spi_regs_slave.v).
+
+## Documentation
+
+- [SPI Generic design report (PDF)](spi_generic/docs/SPI_Generic_Design.pdf)
+- [SPI FPGA report (PDF)](spi_fpga/docs/SPI_FPGA_Report.pdf)
+- Trim loader: [architecture and protocol](spi_trim_loader/docs/01_architecture_and_protocol.md),
+  [CDC and clocking](spi_trim_loader/docs/02_cdc_and_clocking_deep_dive.md),
+  [CRC-3 and verification](spi_trim_loader/docs/03_crc3_and_verification_guide.md),
+  [testbench walkthrough](spi_trim_loader/docs/Verify.md)
+- [Design notes](docs/DESIGN_NOTES.md) and [how the CI works](docs/CICD_GITHUB_ACTIONS.md)
+
+```text
+Refactor/          Generic SPI IP: RTL, testbenches, review, integration guide
+spi_generic/       Demo rebuilt on the IP (RTL, testbench, Quartus project)
+spi_fpga/          First DE10-Standard demo (RTL, testbench, Quartus project, Signal Tap)
+spi_trim_loader/   Original boot-time trim loader (RTL, testbenches, docs)
+docs/              Notes and images
+```
+
+## Author
+
+**Hazem Yasser** ([@hazem-yasser](https://github.com/hazem-yasser)), ITI Intake 47.
+Released under the [MIT License](LICENSE).
