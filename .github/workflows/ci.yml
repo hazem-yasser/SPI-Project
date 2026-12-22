@@ -13,24 +13,30 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
-      - name: Install EDA tools (Icarus Verilog & Yosys)
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y iverilog yosys
+      # Pinned toolchain: Ubuntu's Verilator (5.032) rejects the IP's
+      # parameter-guard modules even in generate branches that are not taken.
+      - name: Install EDA tools (Icarus Verilog, Yosys, Verilator)
+        uses: YosysHQ/setup-oss-cad-suite@v4
+        with:
+          version: '2026-12-01'
+          github-token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Run all RTL simulations
-        run: make sim
+        run: make -j4 --output-sync=target sim
 
-      - name: Run Yosys synthesis & zero-latch check
-        run: make synth
+      - name: Run lint, synthesis & zero-latch checks
+        if: ${{ !cancelled() }}
+        run: make -j2 --output-sync=target synth
 
       - name: Upload simulation & synthesis logs
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: verification-logs
           path: |
+            Refactor/sim/*.log
+            spi_generic/sim/*.log
             spi_fpga/sim/*.log
             spi_trim_loader/sim/*.log

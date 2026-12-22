@@ -40,8 +40,8 @@ Here is what every section in `.github/workflows/ci.yml` means:
 | `on:` | **Triggers** — *when* should this workflow run? | On every `push` to `main`/`master` and every `pull_request` |
 | `jobs:` | Group of independent tasks to run | We define a `verify` job |
 | `runs-on:` | What cloud OS machine GitHub gives you for free | `ubuntu-latest` (fresh Ubuntu VM) |
-| `steps:` | Ordered list of commands inside that job | 1. Checkout code<br>2. Install `iverilog` & `yosys`<br>3. Run `make sim`<br>4. Run `make synth`<br>5. Upload logs as artifacts |
-| `uses:` | Reuses a pre-built community action | `actions/checkout@v4` clones your repo onto the runner |
+| `steps:` | Ordered list of commands inside that job | 1. Checkout code<br>2. Install `iverilog`, `yosys` & `verilator`<br>3. Run `make sim`<br>4. Run `make synth`<br>5. Upload logs as artifacts |
+| `uses:` | Reuses a pre-built community action | `actions/checkout@v7` clones your repo onto the runner |
 | `run:` | Runs a normal terminal command | `make sim`, `make synth` |
 
 ---
@@ -51,10 +51,10 @@ Here is what every section in `.github/workflows/ci.yml` means:
 1. You edit RTL (for example, `spi_fpga/rtl/spi_master_fsm.v`) and run `git push`.
 2. GitHub sees the push matches `on: push:` in `.github/workflows/ci.yml`.
 3. GitHub starts a clean `ubuntu-latest` runner.
-4. The runner checks out your repository (`actions/checkout@v4`).
-5. It installs **Icarus Verilog** (`iverilog`) and **Yosys** (`yosys`).
-6. It runs **`make sim`** (runs all 3 testbenches: `spi_fpga` 30-check suite, `spi_trim_loader` full suite, and random-seed boot test).
-7. It runs **`make synth`** (runs Yosys hierarchy, synthesis, and asserts **zero unintended latches** in `de10_spi_top`).
+4. The runner checks out your repository (`actions/checkout@v7`).
+5. It installs **Icarus Verilog** (`iverilog`), **Yosys** (`yosys`) and **Verilator** (`verilator`) from a pinned release of the OSS CAD Suite.
+6. It runs **`make sim`** (runs the generic SPI IP regression, `spi_generic` in all 4 SPI modes, the `spi_fpga` 30-check suite, the `spi_trim_loader` full suite, and the random-seed boot test).
+7. It runs **`make synth`** (runs Verilator lint on `spi_generic`, then Yosys synthesis, and asserts **zero unintended latches** in both FPGA tops).
 8. If everything passes, GitHub shows a ✅ badge next to your commit and uploads `sim/*.log` so anyone on your team can inspect the test report!
 
 ---
